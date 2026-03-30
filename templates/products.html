@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh Sách Hàng Hóa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <style>
+    /* Thiết lập nền với ảnh và gradient overlay */
+    body {
+      background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      font-family: 'Arial', sans-serif;
+    }
+
+    /* Tinh chỉnh container chính */
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .container:hover {
+      transform: translateY(-5px);
+    }
+
+    /* Tinh chỉnh bảng sản phẩm */
+    table {
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    thead {
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+      color: white;
+    }
+
+    th, td {
+      padding: 14px 20px;
+      font-size: 0.95rem;
+    }
+
+    tbody tr {
+      transition: all 0.3s ease;
+    }
+
+    tbody tr:hover {
+      background-color: rgba(79, 70, 229, 0.1);
+      transform: scale(1.01);
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f9fafb;
+    }
+
+    /* Tinh chỉnh ô tìm kiếm và nút tìm kiếm */
+    #search {
+      border: 2px solid #e5e7eb;
+      transition: all 0.3s ease;
+    }
+
+    #search:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    button.bg-blue-600 {
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+      color: #ff3300; /* Đổi màu chữ của nút "Tìm kiếm" thành vàng nhạt */
+      transition: all 0.3s ease;
+    }
+
+    button.bg-blue-600:hover {
+      background: linear-gradient(90deg, #4338ca, #6d28d9);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Tinh chỉnh nút "Thêm sản phẩm" */
+    a.bg-green-600 {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: all 0.3s ease;
+    }
+
+    a.bg-green-600:hover {
+      background: linear-gradient(90deg, #059669, #22c55e);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Tinh chỉnh nút phân trang */
+    .flex.justify-center button {
+      background: #ffffff;
+      border: 2px solid #e5e7eb;
+      transition: all 0.3s ease;
+    }
+
+    .flex.justify-center button:hover {
+      background: #f3f4f6;
+      border-color: #4f46e5;
+      transform: translateY(-2px);
+    }
+
+    .flex.justify-center span {
+      background: #4f46e5;
+      color: white;
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-weight: bold;
+    }
+
+    /* Tinh chỉnh modal chỉnh sửa */
+    #editModal {
+      display: flex; /* Đảm bảo modal hiển thị dạng flex */
+      transition: all 0.3s ease;
+    }
+
+    #editModal .bg-white {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transform: scale(0.95);
+      transition: transform 0.3s ease;
+    }
+
+    #editModal[style*="display: block"] .bg-white {
+      transform: scale(1);
+    }
+
+    #editModal input,
+    #editModal select {
+      border: 2px solid #e5e7eb;
+      transition: all 0.3s ease;
+    }
+
+    #editModal input:focus,
+    #editModal select:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    /* Tinh chỉnh nút trong modal */
+    button.bg-green-500 {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: all 0.3s ease;
+    }
+
+    button.bg-green-500:hover {
+      background: linear-gradient(90deg, #059669, #22c55e);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    button.bg-gray-400 {
+      background: linear-gradient(90deg, #6b7280, #9ca3af);
+      transition: all 0.3s ease;
+    }
+
+    button.bg-gray-400:hover {
+      background: linear-gradient(90deg, #4b5563, #6b7280);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Tinh chỉnh tiêu đề */
+    h1, h2, h3 {
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container mx-auto mt-8 bg-white p-8 rounded shadow">
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <div class="flex items-center gap-4">
+      <img src="/static/image/logo.png" alt="Logo Pro-Mart" class="w-16 h-16 object-cover rounded-lg shadow">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800">Siêu thị Pro-Mart</h1>
+        <p class="text-sm text-gray-600">Quản lý hàng hóa</p>
+      </div>
+    </div>
+    <a href="/products/add" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">Thêm sản phẩm</a>
+  </div>
+
+  <h2 class="text-xl font-semibold text-center mb-4">DANH SÁCH HÀNG HÓA</h2>
+
+  <!-- Tìm kiếm -->
+  <div class="flex gap-3 mb-4 justify-center">
+    <input type="text" id="search" placeholder="Tìm kiếm theo tên" class="border border-gray-300 rounded-lg px-4 py-2">
+    <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg" onclick="searchProducts()">Tìm kiếm</button>
+  </div>
+
+  <!-- Bảng sản phẩm -->
+  <table class="w-full border-collapse text-center">
+    <thead>
+      <tr>
+        <th>Mã hàng</th>
+        <th>Tên</th>
+        <th>Giá (VND)</th>
+        <th>Cách bán</th>
+        <th>Số lượng</th>
+        <th>Loại</th>
+        <th>Hành động</th>
+      </tr>
+    </thead>
+    <tbody id="product-list">
+      <!-- Danh sách sản phẩm sẽ render ở đây -->
+    </tbody>
+  </table>
+
+  <!-- Phân trang -->
+  <div class="flex justify-center mt-4">
+    <button class="border border-gray-300 px-3 py-1 rounded-lg mx-1" onclick="prevPage()"><</button>
+    <span id="page-num" class="px-3 py-1">1</span>
+    <button class="border border-gray-300 px-3 py-1 rounded-lg mx-1" onclick="nextPage()">></button>
+  </div>
+</div>
+
+<!-- Modal chỉnh sửa -->
+<div id="editModal" style="display: none;" class="fixed inset-0 justify-center items-center bg-black bg-opacity-50 z-50">
+  <div class="bg-white p-6 rounded-lg w-96 shadow-lg">
+    <h3 class="text-lg font-bold mb-4 text-center">Chỉnh sửa sản phẩm</h3>
+    <input type="hidden" id="editMaHang">
+
+    <div class="space-y-3">
+      <div>
+        <label class="block mb-1">Tên:</label>
+        <input type="text" id="editTen" class="border w-full rounded px-3 py-2">
+      </div>
+
+      <div>
+        <label class="block mb-1">Loại:</label>
+        <input type="text" id="editLoai" class="border w-full rounded px-3 py-2">
+      </div>
+
+      <div>
+        <label class="block mb-1">Cách bán:</label>
+        <select id="editCachBan" class="border w-full rounded px-3 py-2">
+          <option value="Theo gói">Theo gói</option>
+          <option value="Bán lẻ theo sản phẩm">Bán lẻ theo sản phẩm</option>
+          <option value="Theo kg">Theo kg</option>
+          <option value="Theo chai">Theo chai</option>
+          <option value="Theo hộp">Theo hộp</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block mb-1">Giá (VND):</label>
+        <input type="number" id="editGia" class="border w-full rounded px-3 py-2">
+      </div>
+
+      <div>
+        <label class="block mb-1">Số lượng tồn kho:</label>
+        <input type="number" id="editTonKho" class="border w-full rounded px-3 py-2">
+      </div>
+    </div>
+
+    <div class="flex justify-end mt-6 gap-2">
+      <button onclick="submitEdit()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded">Cập nhật</button>
+      <button onclick="closeEditModal()" class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded">Hủy</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/product.js"></script>
+
+</body>
+</html>

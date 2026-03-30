@@ -1,0 +1,29 @@
+<form id="revenueForm" method="POST" action="/revenue">
+    <label>Ngày bắt đầu:</label>
+    <input type="date" name="startDate" required>
+    <label>Ngày kết thúc:</label>
+    <input type="date" name="endDate" required>
+    <button type="submit">Tính doanh thu</button>
+</form>
+<div id="result"></div>
+
+<script>
+    document.getElementById("revenueForm").addEventListener("submit", async (e) => {
+        e.preventDefault(); // Ngăn form submit mặc định
+        const formData = new FormData(e.target); // Lấy dữ liệu từ form
+        try {
+            const response = await fetch("/revenue", {
+                method: "POST",
+                body: formData // Gửi dữ liệu form
+            });
+            const data = await response.json();
+            if (response.ok) {
+                document.getElementById("result").innerText = data.message + (data.revenue ? `: ${data.revenue}` : "");
+            } else {
+                document.getElementById("result").innerText = "Lỗi: " + JSON.stringify(data.detail);
+            }
+        } catch (error) {
+            document.getElementById("result").innerText = "Lỗi kết nối: " + error.message;
+        }
+    });
+</script>

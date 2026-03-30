@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Nhân Viên</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #007bff; color: white; }
+        button { padding: 10px; background-color: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        input, select { padding: 5px; margin: 5px; }
+        .action-buttons { display: flex; gap: 5px; }
+        .pagination { margin-top: 20px; text-align: center; }
+        .pagination a { padding: 5px 10px; margin: 0 5px; text-decoration: none; border: 1px solid #007bff; color: #007bff; }
+        .pagination a.active { background-color: #007bff; color: white; }
+        .pagination a.disabled { color: #ccc; border-color: #ccc; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Danh Sách Nhân Viên</h2>
+        <button onclick="window.location.href='/employee_form'">Thêm Nhân Viên Mới</button>
+        <div>
+            <form id="filterForm" method="GET" action="/employees/list">
+                <label for="filterName">Lọc theo tên:</label>
+                <input type="text" id="filterName" name="filter_name" value="{{ request.query_params.get('filter_name', '') }}">
+
+                <label for="filterType">Loại nhân viên:</label>
+                <select id="filterType" name="filter_type">
+                    <option value="">Tất cả</option>
+                    <option value="ban_thoi_gian" {% if request.query_params.get('filter_type') == 'ban_thoi_gian' %}selected{% endif %}>Bán thời gian</option>
+                    <option value="toan_thoi_gian" {% if request.query_params.get('filter_type') == 'toan_thoi_gian' %}selected{% endif %}>Toàn thời gian</option>
+                </select>
+
+                <label for="sortBy">Sắp xếp theo:</label>
+                <select id="sortBy" name="sort_by">
+                    <option value="">Mặc định</option>
+                    <option value="hoten" {% if request.query_params.get('sort_by') == 'hoten' %}selected{% endif %}>Họ Tên</option>
+                    <option value="cccd" {% if request.query_params.get('sort_by') == 'cccd' %}selected{% endif %}>CCCD</option>
+                    <option value="ngaybatdau" {% if request.query_params.get('sort_by') == 'ngaybatdau' %}selected{% endif %}>Ngày Bắt Đầu</option>
+                </select>
+
+                <label for="sortDir">Hướng sắp xếp:</label>
+                <select id="sortDir" name="sort_dir">
+                    <option value="asc" {% if request.query_params.get('sort_dir') == 'asc' %}selected{% endif %}>Tăng dần</option>
+                    <option value="desc" {% if request.query_params.get('sort_dir') == 'desc' %}selected{% endif %}>Giảm dần</option>
+                </select>
+
+                <button type="submit">Tìm</button>
+            </form>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>CCCD</th>
+                    <th>Họ Tên</th>
+                    <th>Loại Nhân Viên</th>
+                    <th>Ngày Bắt Đầu</th>
+                    <th>Người Giám Sát</th>
+                    <th>Lương</th>
+                    <th>Số Điện Thoại</th>
+                    <th>Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if employees %}
+                    {% for employee in employees %}
+                        <tr>
+                            <td>{{ employee.CCCD }}</td>
+                            <td>{{ employee.con_nguoi.Họ_tên }}</td>
+                            <td>
+                                {% if employee.ban_thoi_gian_info %}
+                                    Bán Thời Gian
+                                {% elif employee.toan_thoi_gian_info %}
+                                    Toàn Thời Gian
+                                {% else %}
+                                    Không xác định
+                                {% endif %}
+                            </td>
+                            <td>{{ employee.Ngày_bắt_đầu.strftime('%d/%m/%Y') if employee.Ngày_bắt_đầu else '' }}</td>
+                            <td>
+                                {% if employee.CCCD_người_giám_sát %}
+                                    {{ employee.CCCD_người_giám_sát }} 
+                                    {% if employee.ten_nguoi_giam_sat %}
+                                        ({{ employee.ten_nguoi_giam_sat }})
+                                    {% endif %}
+                                {% else %}
+                                    Không có
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if employee.ban_thoi_gian_info %}
+                                    {{ employee.ban_thoi_gian_info.Lương_giờ or "Chưa có" }}
+                                {% elif employee.toan_thoi_gian_info %}
+                                    {{ employee.toan_thoi_gian_info.Lương_cơ_bản or "Chưa có" }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if employee.con_nguoi.sdt and employee.con_nguoi.sdt|length > 0 %}
+                                    {{ employee.con_nguoi.sdt[0].sđt }}
+                                {% else %}
+                                    Không có
+                                {% endif %}
+                            </td>
+                            <td class="action-buttons">
+                                <button onclick="window.location.href='/employee_edit?cccd={{ employee.CCCD }}'">Sửa</button>
+                                <button onclick="deleteEmployee('{{ employee.CCCD }}')">Xóa</button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8">Không có nhân viên nào.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <!-- Phân trang -->
+        <div class="pagination">
+            {% set current_page = (request.query_params.get('skip', 0) | int) // (request.query_params.get('limit', 100) | int) + 1 %}
+            {% set total_pages = (total_count / (request.query_params.get('limit', 100) | int)) | round(0, 'ceil') | int %}
+            {% set base_url = '/employees/list?' %}
+            {% set params = request.query_params %}
+
+            <!-- Giữ các tham số lọc và sắp xếp -->
+            {% set query_params = {} %}
+            {% for key, value in params.items() %}
+                {% if key not in ['skip', 'limit'] and value %}
+                    {% set _ = query_params.update({key: value}) %}
+                {% endif %}
+            {% endfor %}
+
+            <!-- Nút "Trang trước" -->
+            {% if current_page > 1 %}
+                {% set prev_skip = (current_page - 2) * (request.query_params.get('limit', 100) | int) %}
+                <a href="{{ base_url }}skip={{ prev_skip }}&limit={{ request.query_params.get('limit', 100) }}{% for key, value in query_params.items() %}&{{ key }}={{ value }}{% endfor %}">Trang trước</a>
+            {% else %}
+                <a href="#" class="disabled">Trang trước</a>
+            {% endif %}
+
+            <!-- Các trang số -->
+            {% for page in range(1, total_pages + 1) %}
+                {% set page_skip = (page - 1) * (request.query_params.get('limit', 100) | int) %}
+                <a href="{{ base_url }}skip={{ page_skip }}&limit={{ request.query_params.get('limit', 100) }}{% for key, value in query_params.items() %}&{{ key }}={{ value }}{% endfor %}" {% if page == current_page %}class="active"{% endif %}>{{ page }}</a>
+            {% endfor %}
+
+            <!-- Nút "Trang sau" -->
+            {% if current_page < total_pages %}
+                {% set next_skip = current_page * (request.query_params.get('limit', 100) | int) %}
+                <a href="{{ base_url }}skip={{ next_skip }}&limit={{ request.query_params.get('limit', 100) }}{% for key, value in query_params.items() %}&{{ key }}={{ value }}{% endfor %}">Trang sau</a>
+            {% else %}
+                <a href="#" class="disabled">Trang sau</a>
+            {% endif %}
+        </div>
+    </div>
+    <script>
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+
+        function deleteEmployee(cccd) {
+            if (confirm('Bạn có chắc muốn xóa nhân viên này?')) {
+                fetch(`/employees/${cccd}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${getCookie('access_token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                })
+                .then(response => {
+                    if (response.ok) {
+                        window.location.reload();
+                    } else {
+                        return response.json().then(data => {
+                            throw new Error(data.detail || 'Lỗi không xác định');
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Xóa thất bại: ' + error.message);
+                });
+            }
+        }
+
+        document.getElementById('filterForm').addEventListener('submit', function(event) {
+            const formData = new FormData(this);
+            const params = new URLSearchParams(formData).toString();
+            console.log('Form data:', params);
+        });
+    </script>
+</body>
+</html>

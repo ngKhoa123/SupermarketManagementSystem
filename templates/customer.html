@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Thẻ Khách Hàng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            background: linear-gradient(135deg, #bae6fd, #e9d5ff);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% {background-position: 0% 50%;}
+            50% {background-position: 100% 50%;}
+            100% {background-position: 0% 50%;}
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            background: linear-gradient(90deg, #3b82f6, #1e40af);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        h4 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .card-container {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .card-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .search-box {
+            max-width: 600px;
+        }
+
+        .search-box .form-control {
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 10px 16px;
+            background: #f9fafb;
+            transition: all 0.3s ease;
+        }
+
+        .search-box .form-control:focus {
+            border: 2px solid #3b82f6;
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
+            background: white;
+        }
+
+        .search-box .btn-primary {
+            background: linear-gradient(90deg, #3b82f6, #1e40af);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box .btn-primary:hover {
+            background: linear-gradient(90deg, #1d4ed8, #1e3a8a);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-success {
+            background: linear-gradient(90deg, #22c55e, #16a34a);
+            border: none;
+            border-radius: 10px;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(90deg, #16a34a, #15803d);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-outline-primary {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-primary:hover {
+            background: #3b82f6;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-outline-secondary {
+            border-color: #6b7280;
+            color: #6b7280;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-secondary:hover {
+            background: #6b7280;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .table thead {
+            background: linear-gradient(90deg, #3b82f6, #1e40af);
+            color: white;
+        }
+
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+            transform: scale(1.01);
+        }
+
+        .table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .history-item {
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #f0f9ff;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .online-badge {
+            background-color: #22c55e;
+        }
+
+        .offline-badge {
+            background-color: #3b82f6;
+        }
+
+        .action-buttons .btn {
+            margin-right: 8px;
+        }
+
+        .form-control-plaintext {
+            color: #1f2937;
+        }
+
+        .text-danger {
+            color: #dc2626 !important;
+        }
+
+        .alert-info {
+            background-color: #e0f2fe;
+            border-color: #bae6fd;
+            color: #1e40af;
+        }
+
+        .alert-danger {
+            background-color: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+
+        .sortable {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .sort-icon {
+            margin-left: 5px;
+            font-size: 12px;
+            color: #ffffff;
+        }
+
+        .sort-icon.asc::after {
+            content: '↑';
+        }
+
+        .sort-icon.desc::after {
+            content: '↓';
+        }
+
+        .sort-icon.neutral::after {
+            content: '↕';
+        }
+
+        .sort-btn {
+            background: linear-gradient(90deg, #3b82f6, #1e40af);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .sort-btn:hover {
+            background: linear-gradient(90deg, #1d4ed8, #1e3a8a);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .dropdown-item:hover {
+            background-color: #e0f2fe;
+            color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mb-4">Quản Lý Thẻ Khách Hàng</h1>
+        
+        <!-- Search Section -->
+        <div class="card-container">
+            <h4>Tra Cứu Thẻ Khách Hàng</h4>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="input-group search-box">
+                    <input type="text" class="form-control" id="customerCardId" placeholder="Nhập mã thẻ khách hàng">
+                    <button class="btn btn-primary" type="button" id="searchCardBtn">
+                        Tìm kiếm
+                    </button>
+                </div>
+                <div class="dropdown">
+                    <button class="btn sort-btn dropdown-toggle" type="button" id="sortDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        Sắp xếp
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="sortDropdown">
+                        <li><a class="dropdown-item" href="#" id="sortAsc">Tăng dần</a></li>
+                        <li><a class="dropdown-item" href="#" id="sortDesc">Giảm dần</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Cards List -->
+        <div class="card-container">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4>Danh Sách Thẻ Khách Hàng</h4>
+                <button class="btn btn-sm btn-success" id="refreshListBtn">
+                    <i class="bi bi-arrow-clockwise"></i> Làm mới
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover" id="customerCardsTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="ma_kh" style="cursor: pointer;">
+                                Mã thẻ
+                                <span class="sort-icon neutral"></span>
+                            </th>
+                            <th>Họ tên</th>
+                            <th>Số điện thoại</th>
+                            <th>Ngày cấp</th>
+                            <th>Tổng chi tiêu</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customerCardsBody">
+                        <!-- Dữ liệu sẽ được load bằng JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Customer Card Information -->
+        <div class="card-container" id="cardInfoSection" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4>Thông Tin Thẻ Khách Hàng</h4>
+                <div>
+                    <button class="btn btn-outline-primary me-2" id="viewHistoryBtn">Xem lịch sử mua hàng</button>
+                    <button class="btn btn-outline-secondary" id="closeCardBtn">Đóng</button>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label fw-bold">Mã thẻ:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext" id="cardIdText"></p>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label fw-bold">Ngày cấp:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext" id="issueDateText"></p>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label fw-bold">Số điện thoại:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext" id="phoneText"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label fw-bold">Họ tên:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext" id="customerNameText"></p>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label fw-bold">CCCD:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext" id="cccdText"></p>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label fw-bold">Tổng chi tiêu:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext fw-bold text-danger" id="totalSpendingText"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Purchase History Section -->
+        <div class="card-container" id="purchaseHistorySection" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4>Lịch Sử Mua Hàng</h4>
+                <button class="btn btn-outline-secondary" id="closeHistoryBtn">Đóng</button>
+            </div>
+            <div id="historyContent"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            let currentCardId = '';
+            let cardsData = [];
+            let sortDirection = 'neutral';
+
+            // Search customer card
+            document.getElementById('searchCardBtn').addEventListener('click', searchCustomerCard);
+            document.getElementById('customerCardId').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchCustomerCard();
+                }
+            });
+
+            // View history button
+            document.getElementById('viewHistoryBtn').addEventListener('click', function() {
+                loadPurchaseHistory(currentCardId);
+                document.getElementById('purchaseHistorySection').style.display = 'block';
+            });
+
+            // Close buttons
+            document.getElementById('closeCardBtn').addEventListener('click', function() {
+                document.getElementById('cardInfoSection').style.display = 'none';
+            });
+
+            document.getElementById('closeHistoryBtn').addEventListener('click', function() {
+                document.getElementById('purchaseHistorySection').style.display = 'none';
+            });
+
+            // Refresh list button
+            document.getElementById('refreshListBtn').addEventListener('click', loadAllCustomerCards);
+
+            // Sort column
+            document.querySelectorAll('.sortable').forEach(header => {
+                header.addEventListener('click', function() {
+                    const sortKey = this.getAttribute('data-sort');
+                    sortTable(sortKey);
+                });
+            });
+
+            // Sort dropdown options
+            document.getElementById('sortAsc').addEventListener('click', function(e) {
+                e.preventDefault();
+                sortTable('ma_kh', 'asc');
+            });
+
+            document.getElementById('sortDesc').addEventListener('click', function(e) {
+                e.preventDefault();
+                sortTable('ma_kh', 'desc');
+            });
+
+            // Load all customer cards when page loads
+            loadAllCustomerCards();
+
+            // Function to search customer card
+            function searchCustomerCard() {
+                const cardId = document.getElementById('customerCardId').value.trim();
+                if (!cardId) {
+                    alert('Vui lòng nhập mã thẻ khách hàng');
+                    return;
+                }
+
+                axios.get(`/api/customer/card/${cardId}`)
+                    .then(response => {
+                        const cardData = response.data;
+                        currentCardId = cardId;
+                        displayCustomerCardInfo(cardData);
+                    })
+                    .catch(error => {
+                        console.error('Error fetching customer card:', error);
+                        if (error.response && error.response.status === 404) {
+                            alert('Không tìm thấy thẻ khách hàng với mã này');
+                        } else {
+                            alert('Đã xảy ra lỗi khi tìm kiếm thẻ khách hàng');
+                        }
+                    });
+            }
+
+            // Display customer card information
+            function displayCustomerCardInfo(cardData) {
+                document.getElementById('cardIdText').textContent = cardData.ma_kh;
+                document.getElementById('issueDateText').textContent = formatDate(cardData.ngay_cap);
+                document.getElementById('phoneText').textContent = cardData.sdt || 'N/A';
+                
+                if (cardData.khach_hang) {
+                    document.getElementById('customerNameText').textContent = cardData.khach_hang.ho_ten || 'N/A';
+                    document.getElementById('cccdText').textContent = cardData.khach_hang.cccd || 'N/A';
+                    document.getElementById('totalSpendingText').textContent = formatCurrency(cardData.khach_hang.tong_chi_tieu || 0);
+                } else {
+                    document.getElementById('customerNameText').textContent = 'N/A';
+                    document.getElementById('cccdText').textContent = 'N/A';
+                    document.getElementById('totalSpendingText').textContent = formatCurrency(0);
+                }
+
+                document.getElementById('cardInfoSection').style.display = 'block';
+                document.getElementById('purchaseHistorySection').style.display = 'none';
+                
+                document.getElementById('cardInfoSection').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            // Load all customer cards
+            function loadAllCustomerCards() {
+                axios.get('/api/customer/cards')
+                    .then(response => {
+                        cardsData = response.data;
+                        renderCustomerCards(cardsData);
+                    })
+                    .catch(error => {
+                        console.error('Error loading customer cards:', error);
+                        document.getElementById('customerCardsBody').innerHTML = `
+                            <tr>
+                                <td colspan="6" class="text-center text-danger">Đã xảy ra lỗi khi tải danh sách thẻ khách hàng</td>
+                            </tr>
+                        `;
+                    });
+            }
+
+            // Render customer cards table
+            function renderCustomerCards(cards) {
+                const tbody = document.getElementById('customerCardsBody');
+                
+                if (!cards || cards.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Không có thẻ khách hàng nào</td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                cards.forEach(card => {
+                    html += `
+                        <tr>
+                            <td>${card.ma_kh}</td>
+                            <td>${card.ho_ten}</td>
+                            <td>${card.sdt || 'N/A'}</td>
+                            <td>${formatDate(card.ngay_cap)}</td>
+                            <td>${formatCurrency(card.tong_chi_tieu || 0)}</td>
+                            <td class="action-buttons">
+                                <button class="btn btn-sm btn-outline-primary view-card-btn" data-card-id="${card.ma_kh}">
+                                    Xem
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+                
+                document.querySelectorAll('.view-card-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const cardId = this.getAttribute('data-card-id');
+                        document.getElementById('customerCardId').value = cardId;
+                        searchCustomerCard();
+                    });
+                });
+            }
+
+            // Sort table
+            function sortTable(sortKey, direction) {
+                const sortIcon = document.querySelector(`.sortable[data-sort="${sortKey}"] .sort-icon`);
+                
+                // If direction is provided (from dropdown), use it; otherwise toggle
+                if (direction) {
+                    sortDirection = direction;
+                } else {
+                    if (sortDirection === 'neutral' || sortDirection === 'desc') {
+                        sortDirection = 'asc';
+                    } else {
+                        sortDirection = 'desc';
+                    }
+                }
+
+                sortIcon.className = 'sort-icon ' + sortDirection;
+
+                cardsData.sort((a, b) => {
+                    const valueA = a[sortKey] || '';
+                    const valueB = b[sortKey] || '';
+                    if (sortDirection === 'asc') {
+                        return valueA.localeCompare(valueB, 'vi');
+                    } else {
+                        return valueB.localeCompare(valueA, 'vi');
+                    }
+                });
+
+                renderCustomerCards(cardsData);
+            }
+
+            // Load purchase history
+            function loadPurchaseHistory(cardId) {
+                axios.get(`/api/customer/history/${cardId}`)
+                    .then(response => {
+                        const historyData = response.data;
+                        renderPurchaseHistory(historyData);
+                    })
+                    .catch(error => {
+                        console.error('Error fetching purchase history:', error);
+                        document.getElementById('historyContent').innerHTML = 
+                            '<div class="alert alert-danger">Đã xảy ra lỗi khi tải lịch sử mua hàng</div>';
+                    });
+            }
+
+            // Render purchase history
+            function renderPurchaseHistory(historyData) {
+                const historyContent = document.getElementById('historyContent');
+                
+                if (!historyData.offline && !historyData.online) {
+                    historyContent.innerHTML = '<div class="alert alert-info">Không có dữ liệu lịch sử mua hàng</div>';
+                    return;
+                }
+                
+                const allInvoices = [
+                    ...(historyData.offline || []).map(i => ({...i, type: 'offline'})), 
+                    ...(historyData.online || []).map(i => ({...i, type: 'online'}))
+                ].sort((a, b) => {
+                    const dateA = a.ngay_lap || a.ngay_dat;
+                    const dateB = b.ngay_lap || b.ngay_dat;
+                    return new Date(dateB) - new Date(dateA);
+                });
+                
+                if (allInvoices.length === 0) {
+                    historyContent.innerHTML = '<div class="alert alert-info">Không có lịch sử mua hàng</div>';
+                    return;
+                }
+                
+                let html = '';
+                allInvoices.forEach(invoice => {
+                    const isOnline = invoice.type === 'online';
+                    const invoiceDate = invoice.ngay_lap || invoice.ngay_dat;
+                    const invoiceId = invoice.ma_hd || invoice.ma_don;
+                    
+                    html += `
+                        <div class="history-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <span class="fw-bold">${invoiceId}</span>
+                                    <span class="badge ${isOnline ? 'online-badge' : 'offline-badge'} ms-2">
+                                        ${isOnline ? 'Online' : 'Tại cửa hàng'}
+                                    </span>
+                                </div>
+                                <div class="text-muted">${formatDate(invoiceDate)}</div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="me-3">${invoice.items?.length || 0} sản phẩm</span>
+                                    <span class="me-3">Ưu đãi: ${invoice.uu_dai || '0'}%</span>
+                                    ${isOnline ? `<span class="me-3">${invoice.hinh_thuc_tt || 'Chưa rõ'}</span>` : ''}
+                                </div>
+                                <div class="fw-bold text-danger">${formatCurrency(invoice.tong_tien || 0)}</div>
+                            </div>
+                            ${renderInvoiceItems(invoice.items || [])}
+                            ${invoice.ghi_chu ? `<div class="mt-2"><small class="text-muted">Ghi chú: ${invoice.ghi_chu}</small></div>` : ''}
+                        </div>
+                    `;
+                });
+                
+                historyContent.innerHTML = html;
+            }
+            
+            // Render invoice items
+            function renderInvoiceItems(items) {
+                if (!items || items.length === 0) return '';
+                
+                let html = '<div class="mt-2"><table class="table table-sm">';
+                html += `
+                    <thead>
+                        <tr>
+                            <th>Mã hàng</th>
+                            <th>Tên hàng</th>
+                            <th>Số lượng</th>
+                            <th>Đơn giá</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                `;
+                
+                items.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.ma_hang}</td>
+                            <td>${item.ten_hang || 'N/A'}</td>
+                            <td>${item.so_luong || 0}</td>
+                            <td>${formatCurrency(item.gia || 0)}</td>
+                            <td>${formatCurrency(item.thanh_tien || 0)}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table></div>';
+                return html;
+            }
+            
+            // Format date
+            function formatDate(dateString) {
+                if (!dateString) return 'N/A';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('vi-VN');
+            }
+            
+            // Format currency
+            function formatCurrency(amount) {
+                return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic[email]
+mysql-connector-python  # Driver để kết nối MySQL
+python-dotenv           # Để đọc file .env (tùy chọn)

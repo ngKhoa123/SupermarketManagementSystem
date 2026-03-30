@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm/Sửa Nhân Viên</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        form { display: grid; grid-template-columns: 1fr 2fr; gap: 15px; }
+        label { text-align: right; padding: 8px; }
+        input, select { padding: 8px; margin: 5px 0; }
+        .form-buttons { grid-column: 1 / span 2; text-align: center; margin-top: 20px; }
+        button { padding: 10px 20px; margin: 0 10px; }
+        .error { color: red; grid-column: 1 / span 2; margin-top: -5px; font-size: 0.9em; text-align: center; }
+        .field-error { color: red; grid-column: 2; margin-top: -5px; font-size: 0.9em; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 id="formTitle">Thêm Nhân Viên Mới</h2>
+        <!-- Hiển thị thông báo lỗi nếu có -->
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+        <form id="employeeForm">
+            <!-- Thông tin cá nhân -->
+            <label for="cccd">CCCD (12 số):</label>
+            <div>
+                <input type="text" id="cccd" name="cccd" required pattern="\d{12}" 
+                       title="CCCD phải có đúng 12 chữ số">
+                <div id="cccdError" class="field-error"></div>
+            </div>
+
+            <label for="hoten">Họ Tên:</label>
+            <div>
+                <input type="text" id="hoten" name="hoten" required>
+                <div id="hotenError" class="field-error"></div>
+            </div>
+
+            <label for="gioiTinh">Giới Tính:</label>
+            <select id="gioiTinh" name="gioiTinh" required>
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
+            </select>
+
+            <label for="ngaySinh">Ngày Sinh:</label>
+            <input type="date" id="ngaySinh" name="ngaySinh" required>
+
+            <!-- Thông tin liên lạc -->
+            <label for="email">Email:</label>
+            <div>
+                <input type="email" id="email" name="email">
+                <div id="emailError" class="field-error"></div>
+            </div>
+
+            <label for="sdt">Số Điện Thoại:</label>
+            <div>
+                <input type="text" id="sdt" name="sdt" pattern="0\d{9}" 
+                       title="Số điện thoại phải bắt đầu bằng 0 và có 10 số">
+                <div id="sdtError" class="field-error"></div>
+            </div>
+
+            <!-- Thông tin nhân viên -->
+            <label for="ngayBatDau">Ngày Bắt Đầu:</label>
+            <input type="date" id="ngayBatDau" name="ngayBatDau" required>
+
+            <label for="cccdNguoiGiamSat">CCCD Người Giám Sát (nếu có):</label>
+            <input type="text" id="cccdNguoiGiamSat" name="cccdNguoiGiamSat" pattern="\d{12}">
+
+            <!-- Loại nhân viên -->
+            <label for="loaiNhanVien">Loại Nhân Viên:</label>
+            <select id="loaiNhanVien" name="loaiNhanVien" required>
+                <option value="">-- Chọn loại --</option>
+                <option value="ban_thoi_gian">Bán Thời Gian</option>
+                <option value="toan_thoi_gian">Toàn Thời Gian</option>
+            </select>
+
+            <!-- Bán thời gian -->
+            <div id="banThoiGianFields" class="hidden">
+                <label for="luongGio">Lương Giờ:</label>
+                <input type="number" id="luongGio" name="luongGio" min="1">
+
+                <label for="hopDongThoiVu">Hợp Đồng Thời Vụ:</label>
+                <input type="text" id="hopDongThoiVu" name="hopDongThoiVu">
+            </div>
+
+            <!-- Toàn thời gian -->
+            <div id="toanThoiGianFields" class="hidden">
+                <label for="luongCoBan">Lương Cơ Bản:</label>
+                <input type="number" id="luongCoBan" name="luongCoBan" min="1">
+
+                <label for="troCap">Trợ Cấp:</label>
+                <input type="number" id="troCap" name="troCap" min="0">
+
+                <label for="baoHiem">Bảo Hiểm:</label>
+                <input type="text" id="baoHiem" name="baoHiem">
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" id="saveButton">Lưu</button>
+                <button type="button" onclick="window.location.href='/employees/list'">Hủy</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Biến trạng thái để theo dõi lỗi
+        let cccdErrorExists = false;
+        let sdtErrorExists = false;
+        const saveButton = document.getElementById("saveButton");
+
+        // Hàm kiểm tra CCCD
+        async function checkCCCD() {
+            const cccd = document.getElementById("cccd").value;
+            const cccdErrorDiv = document.getElementById("cccdError");
+
+            // Chỉ kiểm tra nếu CCCD có đúng 12 chữ số
+            if (cccd.length === 12 && /^\d{12}$/.test(cccd)) {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const existingCCCD = urlParams.get('cccd');
+                    // Bỏ qua kiểm tra nếu đang sửa và CCCD không thay đổi
+                    if (existingCCCD && existingCCCD === cccd) {
+                        cccdErrorDiv.textContent = "";
+                        cccdErrorExists = false;
+                    } else {
+                        const response = await fetch(`/employees/check-cccd/${cccd}`, {
+                            headers: {
+                                'Authorization': `Bearer ${getCookie('access_token')}`
+                            }
+                        });
+                        const data = await response.json();
+                        if (data.exists) {
+                            cccdErrorDiv.textContent = "Thông tin bị trùng";
+                            cccdErrorExists = true;
+                        } else {
+                            cccdErrorDiv.textContent = "";
+                            cccdErrorExists = false;
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error checking CCCD:', error);
+                    cccdErrorDiv.textContent = "Lỗi kiểm tra CCCD";
+                    cccdErrorExists = true;
+                }
+            } else {
+                cccdErrorDiv.textContent = "";
+                cccdErrorExists = false;
+            }
+            updateSaveButtonState();
+        }
+
+        // Hàm kiểm tra SĐT
+        async function checkSDT() {
+            const sdt = document.getElementById("sdt").value;
+            const sdtErrorDiv = document.getElementById("sdtError");
+
+            // Chỉ kiểm tra nếu SĐT có đúng 10 chữ số và bắt đầu bằng 0
+            if (sdt.length === 10 && /^0\d{9}$/.test(sdt)) {
+                try {
+                    const response = await fetch(`/employees/check-sdt/${sdt}`, {
+                        headers: {
+                            'Authorization': `Bearer ${getCookie('access_token')}`
+                        }
+                    });
+                    const data = await response.json();
+                    if (data.exists) {
+                        sdtErrorDiv.textContent = "Thông tin bị trùng";
+                        sdtErrorExists = true;
+                    } else {
+                        sdtErrorDiv.textContent = "";
+                        sdtErrorExists = false;
+                    }
+                } catch (error) {
+                    console.error('Error checking SĐT:', error);
+                    sdtErrorDiv.textContent = "Lỗi kiểm tra SĐT";
+                    sdtErrorExists = true;
+                }
+            } else {
+                sdtErrorDiv.textContent = "";
+                sdtErrorExists = false;
+            }
+            updateSaveButtonState();
+        }
+
+        // Hàm cập nhật trạng thái nút Lưu
+        function updateSaveButtonState() {
+            saveButton.disabled = cccdErrorExists || sdtErrorExists;
+        }
+
+        // Thêm sự kiện input cho CCCD và SĐT
+        document.getElementById("cccd").addEventListener("input", checkCCCD);
+        document.getElementById("sdt").addEventListener("input", checkSDT);
+
+        // Hiển thị form phù hợp với loại nhân viên
+        document.getElementById("loaiNhanVien").addEventListener("change", function() {
+            const banThoiGianFields = document.getElementById("banThoiGianFields");
+            const toanThoiGianFields = document.getElementById("toanThoiGianFields");
+            
+            if (this.value === "ban_thoi_gian") {
+                banThoiGianFields.classList.remove("hidden");
+                toanThoiGianFields.classList.add("hidden");
+                document.getElementById("luongGio").required = true;
+                document.getElementById("hopDongThoiVu").required = false;
+                document.getElementById("luongCoBan").required = false;
+                document.getElementById("troCap").required = false;
+            } else if (this.value === "toan_thoi_gian") {
+                banThoiGianFields.classList.add("hidden");
+                toanThoiGianFields.classList.remove("hidden");
+                document.getElementById("luongCoBan").required = true;
+                document.getElementById("troCap").required = false;
+            } else {
+                banThoiGianFields.classList.add("hidden");
+                toanThoiGianFields.classList.add("hidden");
+            }
+        });
+
+        // Xử lý submit form
+        document.getElementById("employeeForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const cccd = urlParams.get('cccd');
+            const method = cccd ? 'PUT' : 'POST';
+            const url = cccd ? `/employees/${cccd}` : '/employees/list';
+
+            // Ánh xạ Giới_tính
+            const gioiTinhMap = {
+                "Nam": "M",
+                "Nữ": "F",
+                "Khác": null
+            };
+            const gioiTinhValue = document.getElementById("gioiTinh").value;
+            const gioiTinh = gioiTinhMap[gioiTinhValue];
+
+            // Thu thập dữ liệu form
+            const formData = {
+                con_nguoi: {
+                    CCCD: document.getElementById("cccd").value,
+                    Họ_tên: document.getElementById("hoten").value,
+                    Giới_tính: gioiTinh,
+                    Ngày_sinh: document.getElementById("ngaySinh").value
+                },
+                sdt_list: document.getElementById("sdt").value ? [{
+                    sđt: document.getElementById("sdt").value
+                }] : [],
+                Email: document.getElementById("email").value || null,
+                Ngày_bắt_đầu: document.getElementById("ngayBatDau").value,
+                CCCD_người_giám_sát: document.getElementById("cccdNguoiGiamSat").value || null
+            };
+
+            const loaiNhanVien = document.getElementById("loaiNhanVien").value;
+            if (loaiNhanVien === "ban_thoi_gian") {
+                const luongGio = parseFloat(document.getElementById("luongGio").value);
+                formData.ban_thoi_gian = {
+                    Lương_giờ: luongGio > 0 ? luongGio : null,
+                    Hợp_đồng_thời_vụ: document.getElementById("hopDongThoiVu").value || null
+                };
+            } else if (loaiNhanVien === "toan_thoi_gian") {
+                const luongCoBan = parseFloat(document.getElementById("luongCoBan").value);
+                const troCap = parseFloat(document.getElementById("troCap").value);
+                formData.toan_thoi_gian = {
+                    Lương_cơ_bản: luongCoBan > 0 ? luongCoBan : null,
+                    Trợ_cấp: troCap >= 0 ? troCap : null,
+                    Bảo_hiểm: document.getElementById("baoHiem").value || null
+                };
+            }
+
+            // Xóa thông báo lỗi cũ nếu có
+            const existingError = document.querySelector('.error');
+            if (existingError) {
+                existingError.remove();
+            }
+
+            try {
+                console.log('Sending request to:', url);
+                console.log('Request method:', method);
+                console.log('Request body:', JSON.stringify(formData));
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getCookie('access_token')}`
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response ok:', response.ok);
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    console.log('Error data:', errorData);
+                    throw new Error(errorData.detail || 'Lỗi không xác định');
+                }
+
+                // Chỉ hiển thị thông báo thành công và chuyển hướng nếu request thành công
+                console.log('Request successful, redirecting...');
+                alert(cccd ? 'Cập nhật nhân viên thành công!' : 'Thêm nhân viên mới thành công!');
+                window.location.href = '/employees/list';
+            } catch (error) {
+                console.error('Error:', error.message);
+                // Hiển thị thông báo lỗi
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error';
+                errorDiv.textContent = `Lỗi: ${error.message}`;
+                document.getElementById('employeeForm').prepend(errorDiv);
+                // Không hiển thị thông báo thành công hoặc chuyển hướng
+            }
+        });
+
+        // Hàm lấy cookie
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+
+        // Nếu là form sửa, load dữ liệu nhân viên
+        window.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const cccd = urlParams.get('cccd');
+            
+            if (cccd) {
+                document.getElementById("formTitle").textContent = "Sửa Thông Tin Nhân Viên";
+                
+                try {
+                    const response = await fetch(`/employees/${cccd}`);
+                    if (!response.ok) throw new Error('Không tìm thấy nhân viên');
+                    
+                    const employee = await response.json();
+                    
+                    document.getElementById("cccd").value = employee.CCCD;
+                    document.getElementById("hoten").value = employee.con_nguoi.Họ_tên;
+                    
+                    const gioiTinhReverseMap = {
+                        "M": "Nam",
+                        "F": "Nữ",
+                        null: "Khác"
+                    };
+                    document.getElementById("gioiTinh").value = gioiTinhReverseMap[employee.con_nguoi.Giới_tính] || "Khác";
+                    
+                    document.getElementById("ngaySinh").value = employee.con_nguoi.Ngày_sinh;
+                    document.getElementById("email").value = employee.Email || '';
+                    document.getElementById("ngayBatDau").value = employee.Ngày_bắt_đầu;
+                    document.getElementById("cccdNguoiGiamSat").value = employee.CCCD_người_giám_sát || '';
+                    
+                    if (employee.con_nguoi.sdt && employee.con_nguoi.sdt.length > 0) {
+                        document.getElementById("sdt").value = employee.con_nguoi.sdt[0].sđt;
+                    }
+                    
+                    if (employee.ban_thoi_gian_info) {
+                        document.getElementById("loaiNhanVien").value = "ban_thoi_gian";
+                        document.getElementById("luongGio").value = employee.ban_thoi_gian_info.Lương_giờ;
+                        document.getElementById("hopDongThoiVu").value = employee.ban_thoi_gian_info.Hợp_đồng_thời_vụ || '';
+                        document.getElementById("banThoiGianFields").classList.remove("hidden");
+                    } else if (employee.toan_thoi_gian_info) {
+                        document.getElementById("loaiNhanVien").value = "toan_thoi_gian";
+                        document.getElementById("luongCoBan").value = employee.toan_thoi_gian_info.Lương_cơ_bản;
+                        document.getElementById("troCap").value = employee.toan_thoi_gian_info.Trợ_cấp || 0;
+                        document.getElementById("baoHiem").value = employee.toan_thoi_gian_info.Bảo_hiểm || '';
+                        document.getElementById("toanThoiGianFields").classList.remove("hidden");
+                    }
+
+                    // Kiểm tra CCCD và SĐT ngay khi load dữ liệu
+                    await checkCCCD();
+                    await checkSDT();
+                } catch (error) {
+                    console.error('Error loading employee data:', error);
+                    alert(`Lỗi khi tải dữ liệu nhân viên: ${error.message}`);
+                    window.location.href = '/employees/list';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

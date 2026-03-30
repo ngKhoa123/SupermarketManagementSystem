@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">Quản lý sản phẩm</h1>
+        <p class="text-muted">Thêm sản phẩm mới vào kho hàng của bạn</p>
+    </div>
+
+    <div class="row justify-content-center align-items-center">
+        <div class="col-lg-6 mb-4 mb-lg-0">
+            <div class="card shadow-lg rounded-4">
+                <div class="card-header bg-primary text-white text-center rounded-top-4">
+                    <h4 class="mb-0">Thêm sản phẩm mới</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form id="addProductForm" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label for="ma_hang" class="form-label">Mã hàng</label>
+                            <input type="text" class="form-control" id="ma_hang" name="ma_hang" required>
+                            <div class="invalid-feedback">Vui lòng nhập mã hàng.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ten" class="form-label">Tên sản phẩm</label>
+                            <input type="text" class="form-control" id="ten" name="ten" required>
+                            <div class="invalid-feedback">Vui lòng nhập tên sản phẩm.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="gia" class="form-label">Giá (VND)</label>
+                            <input type="number" class="form-control" id="gia" name="gia" min="0" required>
+                            <div class="invalid-feedback">Vui lòng nhập giá hợp lệ.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cach_ban" class="form-label">Cách thức bán</label>
+                            <select class="form-select" id="cach_ban" name="cach_ban" required>
+                                <option selected disabled value="">Chọn cách bán...</option>
+                                <option value="Theo gói">Theo gói</option>
+                                <option value="Bán lẻ theo sản phẩm">Bán lẻ theo sản phẩm</option>
+                                <option value="Theo kg">Theo kg</option>
+                                <option value="Theo chai">Theo chai</option>
+                                <option value="Theo hộp">Theo hộp</option>
+                            </select>
+                            <div class="invalid-feedback">Vui lòng chọn cách bán.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="so_luong" class="form-label">Số lượng</label>
+                            <input type="number" class="form-control" id="so_luong" name="so_luong" min="0" value="0">
+                        </div>
+                        <div class="mb-3">
+                            <label for="loai" class="form-label">Loại sản phẩm</label>
+                            <input type="text" class="form-control" id="loai" name="loai">
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Thêm sản phẩm</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ảnh minh họa -->
+        <div class="col-lg-5 d-none d-lg-block">
+            <img src="https://img.freepik.com/free-vector/add-product-concept-illustration_114360-5042.jpg" 
+                 alt="Thêm sản phẩm" class="img-fluid rounded-4 shadow-sm">
+        </div>
+    </div>
+</div>
+
+<script>
+// Bootstrap form validation
+(function () {
+    'use strict'
+    const forms = document.querySelectorAll('.needs-validation')
+    Array.from(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+            form.classList.add('was-validated')
+        }, false)
+    })
+})();
+
+document.getElementById('addProductForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (!this.checkValidity()) return;
+
+    const formData = {
+        Mã_hàng: document.getElementById('ma_hang').value,
+        Tên: document.getElementById('ten').value,
+        Giá: parseFloat(document.getElementById('gia').value),
+        Cách_bán: document.getElementById('cach_ban').value,
+        Hàng_tồn_kho: parseInt(document.getElementById('so_luong').value) || 0,
+        Loại: document.getElementById('loai').value || ''
+    };
+
+    try {
+        const response = await fetch('/products/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'Authorization': getCookie('access_token')
+            },
+            body: JSON.stringify(formData)
+        });
+
+        if (response.ok) {
+            alert('Thêm sản phẩm thành công!');
+            window.location.href = '/products';
+        } else {
+            const errorData = await response.json();
+            alert(`Lỗi: ${errorData.detail || 'Không thể thêm sản phẩm'}`);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Có lỗi xảy ra khi thêm sản phẩm');
+    }
+});
+
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+}
+</script>
+{% endblock %}
